@@ -1,0 +1,333 @@
+{
+  "stg_orders": {
+    "cols": [
+      "source_record_no",
+      "order_id",
+      "customer_id",
+      "order_status",
+      "purchase_at",
+      "purchase_at_missing",
+      "purchase_at_invalid",
+      "approved_at",
+      "approved_at_missing",
+      "approved_at_invalid",
+      "carrier_at",
+      "carrier_at_missing",
+      "carrier_at_invalid",
+      "delivered_at",
+      "delivered_at_missing",
+      "delivered_at_invalid",
+      "estimated_at",
+      "estimated_at_missing",
+      "estimated_at_invalid"
+    ],
+    "pk": [
+      "order_id"
+    ],
+    "idx": [
+      [
+        "ix_stg_orders_customer",
+        "customer_id"
+      ],
+      [
+        "ix_stg_orders_status_purchase",
+        "order_status",
+        "purchase_at"
+      ]
+    ]
+  },
+  "stg_customers": {
+    "cols": [
+      "source_record_no",
+      "customer_id",
+      "customer_unique_id",
+      "customer_zip_code_prefix",
+      "customer_city",
+      "customer_state"
+    ],
+    "pk": [
+      "customer_id"
+    ],
+    "idx": [
+      [
+        "ix_stg_customer_global",
+        "customer_unique_id"
+      ]
+    ]
+  },
+  "stg_order_items": {
+    "cols": [
+      "source_record_no",
+      "order_id",
+      "order_item_id",
+      "product_id",
+      "seller_id",
+      "shipping_limit_at",
+      "shipping_limit_at_missing",
+      "shipping_limit_at_invalid",
+      "shipping_after_source_period",
+      "price",
+      "price_invalid",
+      "freight_value",
+      "freight_value_invalid"
+    ],
+    "pk": [
+      "order_id",
+      "order_item_id"
+    ],
+    "idx": [
+      [
+        "ix_stg_items_seller",
+        "seller_id",
+        "order_id"
+      ],
+      [
+        "ix_stg_items_product",
+        "product_id"
+      ]
+    ]
+  },
+  "stg_order_payments": {
+    "cols": [
+      "source_record_no",
+      "order_id",
+      "payment_sequential",
+      "payment_type",
+      "payment_installments",
+      "payment_value",
+      "payment_value_invalid"
+    ],
+    "pk": [
+      "order_id",
+      "payment_sequential"
+    ],
+    "idx": []
+  },
+  "stg_order_reviews": {
+    "cols": [
+      "source_record_no",
+      "order_id",
+      "review_id",
+      "review_score",
+      "review_score_invalid",
+      "review_comment_title",
+      "review_comment_message",
+      "review_created_at",
+      "review_created_at_missing",
+      "review_created_at_invalid",
+      "review_answered_at",
+      "review_answered_at_missing",
+      "review_answered_at_invalid",
+      "review_answer_negative"
+    ],
+    "pk": [
+      "order_id",
+      "review_id"
+    ],
+    "idx": [
+      [
+        "ix_stg_review_answer",
+        "order_id",
+        "review_answered_at",
+        "source_record_no"
+      ]
+    ]
+  },
+  "stg_products": {
+    "cols": [
+      "source_record_no",
+      "product_id",
+      "product_category_name",
+      "product_name_lenght",
+      "product_description_lenght",
+      "product_photos_qty",
+      "product_weight_g",
+      "product_length_cm",
+      "product_height_cm",
+      "product_width_cm",
+      "product_attributes_invalid"
+    ],
+    "pk": [
+      "product_id"
+    ],
+    "idx": []
+  },
+  "stg_sellers": {
+    "cols": [
+      "source_record_no",
+      "seller_id",
+      "seller_zip_code_prefix",
+      "seller_city",
+      "seller_state"
+    ],
+    "pk": [
+      "seller_id"
+    ],
+    "idx": []
+  },
+  "stg_category_translation": {
+    "cols": [
+      "source_record_no",
+      "product_category_name",
+      "product_category_name_english"
+    ],
+    "pk": [
+      "product_category_name"
+    ],
+    "idx": []
+  },
+  "dim_customer": {
+    "cols": [
+      "customer_unique_id",
+      "first_observed_effective_date"
+    ],
+    "pk": [
+      "customer_unique_id"
+    ],
+    "idx": []
+  },
+  "dim_seller": {
+    "cols": [
+      "seller_id",
+      "seller_state",
+      "seller_city",
+      "first_observed_effective_date"
+    ],
+    "pk": [
+      "seller_id"
+    ],
+    "idx": []
+  },
+  "dim_product": {
+    "cols": [
+      "product_id",
+      "product_category_name",
+      "product_category_name_english",
+      "category_unknown",
+      "translation_missing"
+    ],
+    "pk": [
+      "product_id"
+    ],
+    "idx": []
+  },
+  "dim_date": {
+    "cols": [
+      "date_key",
+      "year_no",
+      "month_no",
+      "month_start"
+    ],
+    "pk": [
+      "date_key"
+    ],
+    "idx": []
+  },
+  "fct_orders": {
+    "cols": [
+      "order_id",
+      "customer_unique_id",
+      "customer_state",
+      "order_status",
+      "purchase_at",
+      "date_key",
+      "is_effective",
+      "approved_at",
+      "carrier_at",
+      "delivered_at",
+      "estimated_at",
+      "approval_seconds",
+      "approval_negative",
+      "approval_missing",
+      "post_approval_seconds",
+      "post_approval_negative",
+      "post_approval_missing",
+      "pre_ship_seconds",
+      "pre_ship_negative",
+      "pre_ship_missing",
+      "transit_seconds",
+      "transit_negative",
+      "transit_missing",
+      "end_to_end_seconds",
+      "end_to_end_negative",
+      "end_to_end_missing",
+      "on_time",
+      "item_count",
+      "payment_count",
+      "review_count",
+      "item_missing",
+      "payment_missing",
+      "review_missing",
+      "price_total",
+      "freight_total",
+      "payment_total",
+      "amount_difference",
+      "amount_minor_difference",
+      "valid_review_count",
+      "review_time_unknown_count",
+      "review_average",
+      "review_min",
+      "review_latest",
+      "multiple_reviews"
+    ],
+    "pk": [
+      "order_id"
+    ],
+    "idx": [
+      [
+        "ix_orders_date_state",
+        "date_key",
+        "order_status"
+      ],
+      [
+        "ix_orders_customer_date",
+        "customer_unique_id",
+        "date_key"
+      ]
+    ]
+  },
+  "fct_order_items": {
+    "cols": [
+      "order_id",
+      "customer_unique_id",
+      "customer_state",
+      "order_status",
+      "purchase_at",
+      "date_key",
+      "is_effective",
+      "order_item_id",
+      "product_id",
+      "seller_id",
+      "price",
+      "freight_value",
+      "shipping_limit_at",
+      "source_record_no"
+    ],
+    "pk": [
+      "order_id",
+      "order_item_id"
+    ],
+    "idx": [
+      [
+        "ix_items_date_state",
+        "date_key",
+        "order_status"
+      ],
+      [
+        "ix_items_product_date",
+        "product_id",
+        "date_key"
+      ],
+      [
+        "ix_items_seller_date",
+        "seller_id",
+        "date_key"
+      ],
+      [
+        "ix_items_customer_date",
+        "customer_unique_id",
+        "date_key"
+      ]
+    ]
+  }
+}

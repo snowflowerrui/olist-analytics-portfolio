@@ -1,0 +1,1335 @@
+{
+  "version": "Phase 01 · Task 04",
+  "as_of": "2026-12-05",
+  "sources": {
+    "profile": "RAW_DATA_PROFILE.md",
+    "relationships": "DATA_RELATIONSHIP_REPORT.md",
+    "diagram": "ER_DIAGRAM.md",
+    "context": "BUSINESS_CONTEXT.md",
+    "publisher": "https://www.kaggle.com/olistbr/brazilian-ecommerce",
+    "headers": "本轮本地 CSV 表头、哈希和订单状态／支付类别只读枚举"
+  },
+  "conventions": [
+    "统计沿用 Task 02 和 Task 03，缺失率以源表行数为分母，不同值按非空原文统计。样例沿用脱敏及格式缩略。",
+    "计划表名 raw_* 延续教学示例。建议 MySQL 类型供后续标准化设计，原始留存方式、字符集、排序规则、精度与约束均待确认。",
+    "观测范围和枚举来自当前文件，不构成正式合法值约束。交易金额业务背景为巴西，原表未带币种代码，BRL 及跨字段可比性待确认。",
+    "CSV 日期文本没有时区偏移。保留原样，时区及零点日期精度待确认。",
+    "发布方资料提供业务背景。逐字段含义在缺少可核验官方释义时按字段名及业务流程推断，规则待确认。"
+  ],
+  "tables": [
+    {
+      "id": "customers",
+      "planned_table_name": "raw_customers",
+      "chinese_name": "客户",
+      "source_file": "olist_customers_dataset.csv",
+      "source_sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2",
+      "business_meaning": "记录订单对应的客户标识及所在地区",
+      "grain": "一条订单关联客户记录",
+      "row_count": 99441,
+      "candidate_key": [
+        "customer_id"
+      ],
+      "relationship_ids": [
+        1,
+        8
+      ],
+      "analysis_uses": "交易用户归并、地区分析",
+      "usage_risks": "缺少未下单注册用户，标识重复出现比例不能用于正式复购率",
+      "validation_status": "身份映射和订单双向覆盖已验证，跨账户身份归并与地址口径待确认",
+      "fields": [
+        {
+          "name": "customer_id",
+          "chinese_name": "订单关联客户标识",
+          "definition": "标识与订单绑定的客户记录",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 99441,
+          "key_role": "候选主键、关联字段",
+          "uses": "订单到客户及地区关联",
+          "risks": "直接去重会把同一跨订单客户计为多个，且不覆盖注册未下单人群",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "customer_unique_id",
+          "chinese_name": "跨订单客户标识",
+          "definition": "用于将多个订单关联客户记录归并到同一发布方标识",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 96096,
+          "key_role": "跨订单标识，可重复",
+          "uses": "交易用户去重、购买频次、观察期内复购",
+          "risks": "重复出现比例不能当正式复购率；跨账户身份与真实首次购买无法确认",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "customer_zip_code_prefix",
+          "chinese_name": "客户邮编前缀",
+          "definition": "客户位置对应的五位邮编前缀",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "邮编文本",
+          "suggested_mysql_type": "CHAR(5)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 14994,
+          "key_role": "关联字段",
+          "uses": "区域分组与地理富化",
+          "risks": "保留前导零；按邮编连接地理表可能放大行数",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "customer_city",
+          "chinese_name": "客户城市",
+          "definition": "客户记录中的城市原文",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 4119,
+          "key_role": "普通字段",
+          "uses": "州内城市分组",
+          "risks": "拼写、重音、同名城市与具体地址业务口径待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "customer_state",
+          "chinese_name": "客户州",
+          "definition": "客户记录中的州代码",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "CHAR(2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 27,
+          "key_role": "普通字段",
+          "uses": "州级交易分析",
+          "risks": "仅覆盖本次数据中的交易客户；不能据此推断实时位置",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "geolocation",
+      "planned_table_name": "raw_geolocation",
+      "chinese_name": "地理位置",
+      "source_file": "olist_geolocation_dataset.csv",
+      "source_sha256": "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6",
+      "business_meaning": "记录邮编前缀对应的坐标、城市与州",
+      "grain": "一条邮编前缀下的位置观测",
+      "row_count": 1000163,
+      "candidate_key": [],
+      "relationship_ids": [
+        8,
+        9
+      ],
+      "analysis_uses": "地理匹配与近似距离",
+      "usage_risks": "邮编多对多且有261,831条额外完全重复行",
+      "validation_status": "各受检组合均未通过唯一性，代表点、冲突与坐标异常处理待确认",
+      "fields": [
+        {
+          "name": "geolocation_zip_code_prefix",
+          "chinese_name": "地理邮编前缀",
+          "definition": "位置观测所属的五位邮编前缀",
+          "definition_basis": "发布方数据卡的流程或数据范围；具体字段语义结合原始字段名和本地概况",
+          "raw_text_format": "邮编文本",
+          "suggested_mysql_type": "CHAR(5)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 19015,
+          "key_role": "关联字段",
+          "uses": "地理匹配",
+          "risks": "非唯一且有前导零，无法直接作维度键",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "geolocation_lat",
+          "chinese_name": "纬度",
+          "definition": "邮编前缀位置观测的纬度，坐标通常用度",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "小数样式文本",
+          "suggested_mysql_type": "DECIMAL(18,15)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 717372,
+          "key_role": "普通字段",
+          "uses": "校验空间位置、近似距离",
+          "risks": "待核验是否落在巴西并与前缀一致；坐标系和精度口径待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "-36.6053744107061 至 45.06593318269697",
+          "observed_enum": null
+        },
+        {
+          "name": "geolocation_lng",
+          "chinese_name": "经度",
+          "definition": "邮编前缀位置观测的经度，坐标通常用度",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "小数样式文本",
+          "suggested_mysql_type": "DECIMAL(18,15)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 717615,
+          "key_role": "普通字段",
+          "uses": "校验空间位置、近似距离",
+          "risks": "坐标不等于真实收发地址或路线，待核验异常",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "-101.46676644931476 至 121.10539381057764",
+          "observed_enum": null
+        },
+        {
+          "name": "geolocation_city",
+          "chinese_name": "地理观测城市",
+          "definition": "地理观测的城市原文",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 8011,
+          "key_role": "普通字段",
+          "uses": "邮编地名匹配",
+          "risks": "同邮编多种城市原文，拼写差异不一定表示不同城市",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "geolocation_state",
+          "chinese_name": "地理观测州",
+          "definition": "地理观测的州代码",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "CHAR(2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 27,
+          "key_role": "普通字段",
+          "uses": "校验州与邮编关系",
+          "risks": "存在同前缀多州，冲突处理待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "planned_table_name": "raw_order_items",
+      "chinese_name": "订单商品明细",
+      "source_file": "olist_order_items_dataset.csv",
+      "source_sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279",
+      "business_meaning": "记录交易商品、商家、价格、运费和截止时间",
+      "grain": "一笔订单的一条商品明细",
+      "row_count": 112650,
+      "candidate_key": [
+        "order_id",
+        "order_item_id"
+      ],
+      "relationship_ids": [
+        2,
+        5,
+        6
+      ],
+      "analysis_uses": "商品与商家交易贡献、运费结构",
+      "usage_risks": "同一订单可涉及多个商家，多明细直连会放大金额",
+      "validation_status": "联合键及订单、商品、商家连接已验证，日期异常与金额口径待确认",
+      "fields": [
+        {
+          "name": "order_id",
+          "chinese_name": "订单标识",
+          "definition": "标识一笔订单，在明细表指向所属订单",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 98666,
+          "key_role": "联合候选键组成、逻辑外键",
+          "uses": "订单去重与跨表关联",
+          "risks": "明细侧可重复，连接多个明细表前须统一目标粒度",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "order_item_id",
+          "chinese_name": "订单内商品明细序号",
+          "definition": "同一订单下用于区分明细的序号",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 21,
+          "key_role": "联合候选键组成",
+          "uses": "标识商品明细、计算成交明细数",
+          "risks": "单列可重复，不能当商品标识或在售库存",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": "1 至 21",
+          "observed_enum": null
+        },
+        {
+          "name": "product_id",
+          "chinese_name": "商品标识",
+          "definition": "标识商品，在商品明细中指向交易商品",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 32951,
+          "key_role": "逻辑外键",
+          "uses": "商品关联、不同成交商品数",
+          "risks": "成交商品数不能代表全量在售商品",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "seller_id",
+          "chinese_name": "商家标识",
+          "definition": "标识商家，在明细中指向该条商品对应的商家",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 3095,
+          "key_role": "逻辑外键",
+          "uses": "商家关联、交易商家分组",
+          "risks": "观察到的交易商家不能代表全部入驻或在售商家",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "shipping_limit_date",
+          "chinese_name": "发货截止时间",
+          "definition": "明细对应的发货期限，可用于检验承诺时效",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 93318,
+          "key_role": "普通字段",
+          "uses": "比较期限与相应实际交运事件",
+          "risks": "不是实际发货时间；个别值延伸至2020年，明细级实际交运与异常原因待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-09-19 00:15:34 至 2020-04-09 22:35:08",
+          "observed_enum": null
+        },
+        {
+          "name": "price",
+          "chinese_name": "商品明细价格",
+          "definition": "记录该条商品的价格金额",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "小数样式文本",
+          "suggested_mysql_type": "DECIMAL(12,2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 5968,
+          "key_role": "普通字段",
+          "uses": "商品交易金额组分",
+          "risks": "与运费、支付、平台收入分别使用，税费折扣口径待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "0.85 至 6735.00",
+          "observed_enum": null
+        },
+        {
+          "name": "freight_value",
+          "chinese_name": "明细运费金额",
+          "definition": "分配到商品明细的运费金额",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "小数样式文本",
+          "suggested_mysql_type": "DECIMAL(12,2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 6999,
+          "key_role": "普通字段",
+          "uses": "运费结构、订单对账",
+          "risks": "不能直接当承运商成本，零值与分配口径待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "0.00 至 409.68",
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "order_payments",
+      "planned_table_name": "raw_order_payments",
+      "chinese_name": "订单支付",
+      "source_file": "olist_order_payments_dataset.csv",
+      "source_sha256": "4f713964f2815dbbaa40b9488268c55aac3627bfce5aa96cf58d1f3616de3cc0",
+      "business_meaning": "记录支付方式、序号、分期和金额",
+      "grain": "一笔订单的一条支付记录",
+      "row_count": 103886,
+      "candidate_key": [
+        "order_id",
+        "payment_sequential"
+      ],
+      "relationship_ids": [
+        3
+      ],
+      "analysis_uses": "支付方式结构与订单对账",
+      "usage_risks": "支付行与商品明细无直接分摊键",
+      "validation_status": "联合键及订单关联已验证，支付完成、退款及对账口径待确认",
+      "fields": [
+        {
+          "name": "order_id",
+          "chinese_name": "订单标识",
+          "definition": "标识一笔订单，在明细表指向所属订单",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 99440,
+          "key_role": "联合候选键组成、逻辑外键",
+          "uses": "订单去重与跨表关联",
+          "risks": "明细侧可重复，连接多个明细表前须统一目标粒度",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "payment_sequential",
+          "chinese_name": "订单内支付序号",
+          "definition": "同一订单内区分支付记录的序号",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 29,
+          "key_role": "联合候选键组成",
+          "uses": "支付联合键及多支付方式识别",
+          "risks": "序号不等于分期数或有时间保证的支付顺序",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": "1 至 29",
+          "observed_enum": null
+        },
+        {
+          "name": "payment_type",
+          "chinese_name": "支付方式",
+          "definition": "源数据记录的支付方式类别",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 5,
+          "key_role": "普通字段",
+          "uses": "支付方式结构",
+          "risks": "未知类别应保留，不能据此推断支付成功",
+          "validation_status": "Task 02统计＋本轮枚举已验证；类别释义基于常见字面含义，状态流转及正式口径待确认",
+          "observed_range": null,
+          "observed_enum": [
+            {
+              "value": "credit_card",
+              "count": 76795,
+              "meaning": "信用卡"
+            },
+            {
+              "value": "boleto",
+              "count": 19784,
+              "meaning": "巴西缴费单"
+            },
+            {
+              "value": "voucher",
+              "count": 5775,
+              "meaning": "代金券或凭证，具体机制待确认"
+            },
+            {
+              "value": "debit_card",
+              "count": 1529,
+              "meaning": "借记卡"
+            },
+            {
+              "value": "not_defined",
+              "count": 3,
+              "meaning": "未定义"
+            }
+          ]
+        },
+        {
+          "name": "payment_installments",
+          "chinese_name": "支付分期数",
+          "definition": "该支付记录的分期次数",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 24,
+          "key_role": "普通字段",
+          "uses": "支付分期结构",
+          "risks": "不等于同一订单的支付记录数；0的业务含义待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "0 至 24",
+          "observed_enum": null
+        },
+        {
+          "name": "payment_value",
+          "chinese_name": "支付记录金额",
+          "definition": "该条支付记录的金额",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "小数样式文本",
+          "suggested_mysql_type": "DECIMAL(12,2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 29077,
+          "key_role": "普通字段",
+          "uses": "按订单聚合后用于对账",
+          "risks": "不能当 Olist 营业收入、净回款或商品金额，退款及币种字段待核",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "0.00 至 13664.08",
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "order_reviews",
+      "planned_table_name": "raw_order_reviews",
+      "chinese_name": "订单评价",
+      "source_file": "olist_order_reviews_dataset.csv",
+      "source_sha256": "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7",
+      "business_meaning": "记录评价标识、评分、可选文字和事件时间",
+      "grain": "一条关联订单的评价记录",
+      "row_count": 99224,
+      "candidate_key": [
+        "order_id",
+        "review_id"
+      ],
+      "relationship_ids": [
+        4
+      ],
+      "analysis_uses": "订单满意度、评估履约与评价的关联",
+      "usage_risks": "多个商家或多个评价时，订单评分无法直接归责单个商家",
+      "validation_status": "联合键通过、两个单列各自可重复；订单级评价选择策略待确认",
+      "fields": [
+        {
+          "name": "review_id",
+          "chinese_name": "评价标识",
+          "definition": "用于标识评价，需和订单号一起区分本数据中的评价记录",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 98410,
+          "key_role": "联合候选键组成",
+          "uses": "选取评价记录或按订单聚合",
+          "risks": "单列有重复，不应直接按评价编号删除记录",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "order_id",
+          "chinese_name": "订单标识",
+          "definition": "标识一笔订单，在明细表指向所属订单",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 98673,
+          "key_role": "联合候选键组成、逻辑外键",
+          "uses": "订单去重与跨表关联",
+          "risks": "明细侧可重复，连接多个明细表前须统一目标粒度",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "review_score",
+          "chinese_name": "评价评分",
+          "definition": "消费者对购买体验的评分，实测1至5",
+          "definition_basis": "发布方数据卡的流程或数据范围；具体字段语义结合原始字段名和本地概况",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 5,
+          "key_role": "普通字段",
+          "uses": "评分分布与履约体验关联",
+          "risks": "订单多商家时不能直接据此划分商家责任",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "1 至 5",
+          "observed_enum": null
+        },
+        {
+          "name": "review_comment_title",
+          "chinese_name": "评价标题",
+          "definition": "评价的可选文字标题",
+          "definition_basis": "发布方数据卡的流程或数据范围；具体字段语义结合原始字段名和本地概况",
+          "raw_text_format": "自由文本",
+          "suggested_mysql_type": "TEXT",
+          "missing_rate_pct": "88.344%",
+          "distinct_nonempty_values": 4526,
+          "key_role": "普通字段",
+          "uses": "文本主题线索",
+          "risks": "空值不代表没有评分，文本样例不展示原文",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "review_comment_message",
+          "chinese_name": "评价正文",
+          "definition": "评价的可选文字内容",
+          "definition_basis": "发布方数据卡的流程或数据范围；具体字段语义结合原始字段名和本地概况",
+          "raw_text_format": "自由文本",
+          "suggested_mysql_type": "TEXT",
+          "missing_rate_pct": "58.730%",
+          "distinct_nonempty_values": 36155,
+          "key_role": "普通字段",
+          "uses": "文本主题与负面反馈分析",
+          "risks": "空值不代表没有评价，发布方已替换部分实体名称",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "review_creation_date",
+          "chinese_name": "评价问卷创建时间",
+          "definition": "评价问卷创建或发出相关日期，是否为实际发送时间待确认",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 636,
+          "key_role": "普通字段",
+          "uses": "观察评价发出与后续反馈间隔",
+          "risks": "不等于回答日期或真实送达时间，钟点粒度和时区待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-10-02 00:00:00 至 2018-08-31 00:00:00",
+          "observed_enum": null
+        },
+        {
+          "name": "review_answer_timestamp",
+          "chinese_name": "评价作答时间",
+          "definition": "消费者作答对应的记录时间",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 98248,
+          "key_role": "普通字段",
+          "uses": "评价响应时长",
+          "risks": "不等于收货时间；事件时序与时区待核验",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-10-07 18:32:28 至 2018-10-29 12:27:35",
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "planned_table_name": "raw_orders",
+      "chinese_name": "订单",
+      "source_file": "olist_orders_dataset.csv",
+      "source_sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+      "business_meaning": "记录订单状态、订单关联客户及业务事件时间",
+      "grain": "一笔订单",
+      "row_count": 99441,
+      "candidate_key": [
+        "order_id"
+      ],
+      "relationship_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "analysis_uses": "下单规模、状态分布、履约时长",
+      "usage_risks": "不同时间代表不同事件，源状态及日期缺失不能通用过滤",
+      "validation_status": "主键和客户一对一已验证，有效状态、时区和分析窗口待确认",
+      "fields": [
+        {
+          "name": "order_id",
+          "chinese_name": "订单标识",
+          "definition": "标识一笔订单，在明细表指向所属订单",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 99441,
+          "key_role": "候选主键、关联字段",
+          "uses": "订单去重与跨表关联",
+          "risks": "明细侧可重复，连接多个明细表前须统一目标粒度",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "customer_id",
+          "chinese_name": "订单关联客户标识",
+          "definition": "标识与订单绑定的客户记录",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 99441,
+          "key_role": "逻辑外键",
+          "uses": "订单到客户及地区关联",
+          "risks": "直接去重会把同一跨订单客户计为多个，且不覆盖注册未下单人群",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "order_status",
+          "chinese_name": "订单状态",
+          "definition": "订单记录中的源状态标签",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 8,
+          "key_role": "普通字段",
+          "uses": "状态分布及候选样本筛选",
+          "risks": "单一状态字段不提供完整状态流；正式有效订单规则待确认",
+          "validation_status": "Task 02统计＋本轮枚举已验证；类别释义基于常见字面含义，状态流转及正式口径待确认",
+          "observed_range": null,
+          "observed_enum": [
+            {
+              "value": "delivered",
+              "count": 96478,
+              "meaning": "已送达"
+            },
+            {
+              "value": "invoiced",
+              "count": 314,
+              "meaning": "已开票"
+            },
+            {
+              "value": "shipped",
+              "count": 1107,
+              "meaning": "已发运"
+            },
+            {
+              "value": "processing",
+              "count": 301,
+              "meaning": "处理中"
+            },
+            {
+              "value": "unavailable",
+              "count": 609,
+              "meaning": "不可用，原因待确认"
+            },
+            {
+              "value": "canceled",
+              "count": 625,
+              "meaning": "已取消"
+            },
+            {
+              "value": "created",
+              "count": 5,
+              "meaning": "已创建"
+            },
+            {
+              "value": "approved",
+              "count": 2,
+              "meaning": "已批准"
+            }
+          ]
+        },
+        {
+          "name": "order_purchase_timestamp",
+          "chinese_name": "下单时间",
+          "definition": "消费者下单的记录时间",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 98875,
+          "key_role": "普通字段",
+          "uses": "下单趋势、观察期和用户队列",
+          "risks": "不等于批准、付款结算或收入确认；时区待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-09-04 21:15:19 至 2018-10-17 17:30:18",
+          "observed_enum": null
+        },
+        {
+          "name": "order_approved_at",
+          "chinese_name": "订单批准时间",
+          "definition": "订单批准记录的时间戳，是否严格对应支付批准待确认",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.161%",
+          "distinct_nonempty_values": 90733,
+          "key_role": "普通字段",
+          "uses": "下单至批准阶段的时长",
+          "risks": "不等于商家结算时间；状态缺失原因和时区待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-09-15 12:16:38 至 2018-09-03 17:40:06",
+          "observed_enum": null
+        },
+        {
+          "name": "order_delivered_carrier_date",
+          "chinese_name": "交给承运方时间",
+          "definition": "订单被交给物流伙伴的记录时间",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "1.793%",
+          "distinct_nonempty_values": 81018,
+          "key_role": "普通字段",
+          "uses": "交运时效、在途时长",
+          "risks": "订单级字段未必代表每条明细的发货事件；时区待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-10-08 10:34:01 至 2018-09-11 19:48:28",
+          "observed_enum": null
+        },
+        {
+          "name": "order_delivered_customer_date",
+          "chinese_name": "实际送达时间",
+          "definition": "订单实际送达消费者的记录时间",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "2.982%",
+          "distinct_nonempty_values": 95664,
+          "key_role": "普通字段",
+          "uses": "配送时长、准时率候选口径",
+          "risks": "缺失不能自动判为延误；签收定义与时区待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-10-11 13:46:32 至 2018-10-17 13:22:46",
+          "observed_enum": null
+        },
+        {
+          "name": "order_estimated_delivery_date",
+          "chinese_name": "预计送达时间",
+          "definition": "订单记录中的预计送达日期",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "日期时间样式文本",
+          "suggested_mysql_type": "DATETIME",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 459,
+          "key_role": "普通字段",
+          "uses": "与实际送达对比",
+          "risks": "不能用于计算实际时长；零点值是否代表日期精度及如何比较待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2016-09-30 00:00:00 至 2018-11-12 00:00:00",
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "planned_table_name": "raw_products",
+      "chinese_name": "商品",
+      "source_file": "olist_products_dataset.csv",
+      "source_sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+      "business_meaning": "记录商品品类和属性",
+      "grain": "一个商品",
+      "row_count": 32951,
+      "candidate_key": [
+        "product_id"
+      ],
+      "relationship_ids": [
+        5,
+        7
+      ],
+      "analysis_uses": "成交商品分布与品类比较",
+      "usage_risks": "品类缺失或无翻译；属性口径和零重量待核验",
+      "validation_status": "商品键及明细覆盖已验证，缺失品类分组与属性处理待确认",
+      "fields": [
+        {
+          "name": "product_id",
+          "chinese_name": "商品标识",
+          "definition": "标识商品，在商品明细中指向交易商品",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 32951,
+          "key_role": "候选主键、关联字段",
+          "uses": "商品关联、不同成交商品数",
+          "risks": "成交商品数不能代表全量在售商品",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "product_category_name",
+          "chinese_name": "葡语品类名",
+          "definition": "原始葡语商品品类标签或翻译表的葡语映射键",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "1.851%",
+          "distinct_nonempty_values": 73,
+          "key_role": "逻辑外键",
+          "uses": "品类分组及翻译关联",
+          "risks": "空品类与有值未翻译应分别标记；类别版本待确认",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "product_name_lenght",
+          "chinese_name": "商品名称长度",
+          "definition": "商品名称的长度值，沿用源拼写",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "1.851%",
+          "distinct_nonempty_values": 66,
+          "key_role": "普通字段",
+          "uses": "商品资料特征分析",
+          "risks": "不是原始商品名，计数单位、空值含义待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "5 至 76",
+          "observed_enum": null
+        },
+        {
+          "name": "product_description_lenght",
+          "chinese_name": "商品描述长度",
+          "definition": "商品描述的长度值，沿用源拼写",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "1.851%",
+          "distinct_nonempty_values": 2960,
+          "key_role": "普通字段",
+          "uses": "商品资料特征分析",
+          "risks": "不是描述正文，计数单位、空值含义待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "4 至 3992",
+          "observed_enum": null
+        },
+        {
+          "name": "product_photos_qty",
+          "chinese_name": "商品图片数量",
+          "definition": "记录的商品图片张数",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "1.851%",
+          "distinct_nonempty_values": 19,
+          "key_role": "普通字段",
+          "uses": "商品资料完备性分析",
+          "risks": "缺失不自动等于0，图片质量不可据数量判断",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "1 至 20",
+          "observed_enum": null
+        },
+        {
+          "name": "product_weight_g",
+          "chinese_name": "商品重量",
+          "definition": "以克表示的商品重量字段",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.006%",
+          "distinct_nonempty_values": 2204,
+          "key_role": "普通字段",
+          "uses": "重量与运费关系",
+          "risks": "0值及是否含包装待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "0 至 40425",
+          "observed_enum": null
+        },
+        {
+          "name": "product_length_cm",
+          "chinese_name": "商品长度",
+          "definition": "以厘米表示的商品长度字段",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.006%",
+          "distinct_nonempty_values": 99,
+          "key_role": "普通字段",
+          "uses": "尺寸与运费关系",
+          "risks": "是否为包装尺寸待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "7 至 105",
+          "observed_enum": null
+        },
+        {
+          "name": "product_height_cm",
+          "chinese_name": "商品高度",
+          "definition": "以厘米表示的商品高度字段",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.006%",
+          "distinct_nonempty_values": 102,
+          "key_role": "普通字段",
+          "uses": "尺寸与运费关系",
+          "risks": "是否为包装尺寸待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "2 至 105",
+          "observed_enum": null
+        },
+        {
+          "name": "product_width_cm",
+          "chinese_name": "商品宽度",
+          "definition": "以厘米表示的商品宽度字段",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "整数样式文本",
+          "suggested_mysql_type": "INT",
+          "missing_rate_pct": "0.006%",
+          "distinct_nonempty_values": 95,
+          "key_role": "普通字段",
+          "uses": "尺寸与运费关系",
+          "risks": "是否为包装尺寸待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": "6 至 118",
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "sellers",
+      "planned_table_name": "raw_sellers",
+      "chinese_name": "商家",
+      "source_file": "olist_sellers_dataset.csv",
+      "source_sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e",
+      "business_meaning": "记录交易关联商家及其位置",
+      "grain": "一个商家",
+      "row_count": 3095,
+      "candidate_key": [
+        "seller_id"
+      ],
+      "relationship_ids": [
+        6,
+        9
+      ],
+      "analysis_uses": "活跃交易商家、商家集中度与地区",
+      "usage_risks": "位置无法证明实际发货地，样本不能代表完整入驻商家池",
+      "validation_status": "商家键及明细覆盖已验证，商家地址和真实入驻日期待确认",
+      "fields": [
+        {
+          "name": "seller_id",
+          "chinese_name": "商家标识",
+          "definition": "标识商家，在明细中指向该条商品对应的商家",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "标识文本",
+          "suggested_mysql_type": "CHAR(32)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 3095,
+          "key_role": "候选主键、关联字段",
+          "uses": "商家关联、交易商家分组",
+          "risks": "观察到的交易商家不能代表全部入驻或在售商家",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "seller_zip_code_prefix",
+          "chinese_name": "商家邮编前缀",
+          "definition": "商家记录的五位邮编前缀",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "邮编文本",
+          "suggested_mysql_type": "CHAR(5)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 2246,
+          "key_role": "关联字段",
+          "uses": "商家区域分组与地理匹配",
+          "risks": "保留前导零，不代表真实发货地址",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "seller_city",
+          "chinese_name": "商家城市",
+          "definition": "商家记录的城市原文",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 611,
+          "key_role": "普通字段",
+          "uses": "商家分布",
+          "risks": "登记位置是否与发货点一致待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "seller_state",
+          "chinese_name": "商家州",
+          "definition": "商家记录的州代码",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "CHAR(2)",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 23,
+          "key_role": "普通字段",
+          "uses": "州级商家分析",
+          "risks": "不能推断每笔订单发货州",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        }
+      ]
+    },
+    {
+      "id": "category_translation",
+      "planned_table_name": "raw_category_translation",
+      "chinese_name": "品类翻译",
+      "source_file": "product_category_name_translation.csv",
+      "source_sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278",
+      "business_meaning": "提供商品品类的英文标签",
+      "grain": "一条葡语到英语的品类映射",
+      "row_count": 71,
+      "candidate_key": [
+        "product_category_name"
+      ],
+      "relationship_ids": [
+        7
+      ],
+      "analysis_uses": "品类标签展示及归类",
+      "usage_risks": "623个商品无法匹配，含610个空品类和13个有值未匹配商品",
+      "validation_status": "葡语键非空唯一，缺失映射的展示与分类规则待确认",
+      "fields": [
+        {
+          "name": "product_category_name",
+          "chinese_name": "葡语品类名",
+          "definition": "原始葡语商品品类标签或翻译表的葡语映射键",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 71,
+          "key_role": "候选主键、关联字段",
+          "uses": "品类分组及翻译关联",
+          "risks": "空品类与有值未翻译应分别标记；类别版本待确认",
+          "validation_status": "Task 02统计、Task 03键或关系证据已验证；业务口径与物理约束待确认",
+          "observed_range": null,
+          "observed_enum": null
+        },
+        {
+          "name": "product_category_name_english",
+          "chinese_name": "英语品类标签",
+          "definition": "葡语品类对应的英语标签",
+          "definition_basis": "字段名、历史业务流程与本地结构推断；精确业务定义待确认",
+          "raw_text_format": "文本",
+          "suggested_mysql_type": "VARCHAR（长度待确认）",
+          "missing_rate_pct": "0.000%",
+          "distinct_nonempty_values": 71,
+          "key_role": "普通字段",
+          "uses": "报告展示",
+          "risks": "不应用英文标签覆盖原字段；翻译版本待确认",
+          "validation_status": "Task 02统计已验证；精确业务口径待确认",
+          "observed_range": null,
+          "observed_enum": null
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": 1,
+      "a": {
+        "table": "orders",
+        "field": "customer_id"
+      },
+      "b": {
+        "table": "customers",
+        "field": "customer_id"
+      },
+      "theoretical_cardinality": "订单与订单相关客户预期 1:1",
+      "observed_cardinality": "1:1",
+      "a_to_b": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 99441,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 2,
+      "a": {
+        "table": "orders",
+        "field": "order_id"
+      },
+      "b": {
+        "table": "order_items",
+        "field": "order_id"
+      },
+      "theoretical_cardinality": "订单对商品明细典型为 1:N，订单可无商品明细",
+      "observed_cardinality": "1:0..N",
+      "a_to_b": {
+        "unmatched_rows": 775,
+        "coverage_pct": "99.221%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 112650,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 3,
+      "a": {
+        "table": "orders",
+        "field": "order_id"
+      },
+      "b": {
+        "table": "order_payments",
+        "field": "order_id"
+      },
+      "theoretical_cardinality": "订单对支付预计 1:N，缺支付需调查",
+      "observed_cardinality": "1:0..N",
+      "a_to_b": {
+        "unmatched_rows": 1,
+        "coverage_pct": "99.999%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 103886,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 4,
+      "a": {
+        "table": "orders",
+        "field": "order_id"
+      },
+      "b": {
+        "table": "order_reviews",
+        "field": "order_id"
+      },
+      "theoretical_cardinality": "订单可无评价，评价条数待验",
+      "observed_cardinality": "1:0..N",
+      "a_to_b": {
+        "unmatched_rows": 768,
+        "coverage_pct": "99.228%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 99224,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 5,
+      "a": {
+        "table": "order_items",
+        "field": "product_id"
+      },
+      "b": {
+        "table": "products",
+        "field": "product_id"
+      },
+      "theoretical_cardinality": "明细到商品预期 N:1",
+      "observed_cardinality": "N:1",
+      "a_to_b": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 112650,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 6,
+      "a": {
+        "table": "order_items",
+        "field": "seller_id"
+      },
+      "b": {
+        "table": "sellers",
+        "field": "seller_id"
+      },
+      "theoretical_cardinality": "明细到商家预期 N:1",
+      "observed_cardinality": "N:1",
+      "a_to_b": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 112650,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 7,
+      "a": {
+        "table": "products",
+        "field": "product_category_name"
+      },
+      "b": {
+        "table": "category_translation",
+        "field": "product_category_name"
+      },
+      "theoretical_cardinality": "商品到翻译预期 N:0..1",
+      "observed_cardinality": "N:0..1",
+      "a_to_b": {
+        "unmatched_rows": 623,
+        "coverage_pct": "98.109%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 0,
+        "coverage_pct": "100.000%"
+      },
+      "inner_join_rows": 32328,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 8,
+      "a": {
+        "table": "customers",
+        "field": "customer_zip_code_prefix"
+      },
+      "b": {
+        "table": "geolocation",
+        "field": "geolocation_zip_code_prefix"
+      },
+      "theoretical_cardinality": "客户和地理观测的邮编可能均重复",
+      "observed_cardinality": "可选 N:M",
+      "a_to_b": {
+        "unmatched_rows": 278,
+        "coverage_pct": "99.720%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 31864,
+        "coverage_pct": "96.814%"
+      },
+      "inner_join_rows": 15083455,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    },
+    {
+      "id": 9,
+      "a": {
+        "table": "sellers",
+        "field": "seller_zip_code_prefix"
+      },
+      "b": {
+        "table": "geolocation",
+        "field": "geolocation_zip_code_prefix"
+      },
+      "theoretical_cardinality": "商家和地理观测的邮编可能均重复",
+      "observed_cardinality": "可选 N:M",
+      "a_to_b": {
+        "unmatched_rows": 7,
+        "coverage_pct": "99.774%"
+      },
+      "b_to_a": {
+        "unmatched_rows": 731347,
+        "coverage_pct": "26.877%"
+      },
+      "inner_join_rows": 435087,
+      "validation_status": "Task 03 已按 CSV 原文验证"
+    }
+  ],
+  "join_guidance": [
+    "商品明细可直接多对一关联订单、商品、商家，订单也可直接一对一关联客户。以明细为输出时这些关系可保留原粒度，后续按实测行数和匹配率复核。",
+    "订单级金额或行为分析先在商品、支付、评价表独立按订单预聚合，使用订单作为左表时保留未匹配标志。多条评价选取或汇总、商品级支付分摊待确认。",
+    "商品到品类翻译可按原始葡语键做多对一左关联。分别标识610个原品类空缺和13个有值但未翻译的商品，分类处理待确认。",
+    "客户和商家到原始地理表按邮编均为多对多。州级优先使用原表州字段，城市结合州检查一致性，距离分析的代表点和冲突规则待确认。",
+    "评价可按订单分析体验，商家级责任归因还需要商品、包裹或售后证据。多商家订单关联出的相同评分不能视为各商家的独立评价。"
+  ]
+}

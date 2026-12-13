@@ -1,0 +1,21 @@
+# 原始数据和本地凭据
+/data/raw/
+.env
+.env.*
+!.env.example
+
+# 本地运行和工具生成的文件
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+~$*
+Thumbs.db
+
+# Olist 本地初始化记录与脱敏对账输出
+/.olist-local/
+
+# Power BI 仅保留项目定义，不纳入本机缓存或包含导入数据的文件
+**/.pbi/
+*.abf
+*.pbix
