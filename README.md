@@ -43,6 +43,6 @@
 
 ## 贡献与许可
 
-负责人确定经营问题和指标口径，独立编写并运行 Phase 02 Task 05 练习 01，并完成本机数据库、Excel 和 Power BI 验收。SQL、Python、模型和工具的其余主要实现有 AI 辅助。项目为个人作品，与 Olist 无委托关系。
+负责人确定经营问题和指标口径、规划整体项目、完成本机数据库、Excel 和 Power BI 验收；与AI共同协作完成SQL、Python、模型和工具的其余主要实现。项目为个人作品，与 Olist 无委托关系。
 
 数据来源为 Olist 发布的 **Brazilian E-Commerce Public Dataset by Olist**。项目对其做了类型标准化、关联、汇总及业务指标计算。数据许可为 **CC BY-NC-SA 4.0**，第三方材料沿用其适用许可。本仓库提供数据来源链接和分析成果，原始数据由读者自行取得。[Kaggle 数据页](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) · [许可条款](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [研究局限](docs/LIMITATIONS.md)
